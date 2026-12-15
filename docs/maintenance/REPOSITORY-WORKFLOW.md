@@ -43,7 +43,8 @@ This native fork of SmartStoreNET is a long-term project for working on a legacy
 
 - GitHub Issues, regular merge commits, and squash merging are enabled.
 - GitHub requires pull requests for `main`, including for administrators. The rule requires zero approvals and no status checks. It blocks force pushes and deletion and permits merge commits.
-- `4.x` can receive fast-forward updates. Automatic deletion of merged pull request branches is off to preserve `4.x`.
+- GitHub blocks force pushes and deletion on `4.x`, including for administrators. Fast-forward updates need no pull request, approvals, status checks, signatures, deployment, or linear history. The branch remains unlocked with no extra push restrictions.
+- Automatic deletion of merged pull request branches is off to preserve `4.x`.
 - The initial upstream `4.x` tree had no GitHub Actions workflow files. Review workflow triggers, permissions, dependencies, credentials, integrations, and deployment targets before enabling a future workflow.
 - Keep credentials and deployment configuration containing secrets out of commits. Use the fork as the target for branch pushes and pull requests.
 

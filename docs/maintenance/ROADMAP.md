@@ -2,7 +2,27 @@
 
 ## Completed during repository setup
 
-1. **Repository infrastructure.** Create and clone the native GitHub fork, configure the SSH remotes, establish the initial branches, and protect `main`. Validate the no-change paths for GitHub CLI and native Git synchronization. The initial tips were identical, so integration of a new upstream commit remains untested. This documentation is ready for review through a pull request.
+1. **Repository infrastructure.** The native GitHub fork, SSH remotes, initial branches, and branch protections are in place. The GitHub CLI and commit-pinned native Git no-change paths have been validated. A real fast-forward update to the protected fork mirror remains untested.
+
+## Original upstream baseline
+
+| Item | Value |
+| --- | --- |
+| Upstream repository | [smartstore/SmartStoreNET](https://github.com/smartstore/SmartStoreNET) |
+| Original upstream branch | `4.x` |
+| Baseline commit | [`b6520754a3793da1bd4157589459b6cac7f2ef8c`](https://github.com/smartstore/SmartStoreNET/commit/b6520754a3793da1bd4157589459b6cac7f2ef8c) |
+| Git committer date | February 27, 2023 at 19:28:06 UTC |
+
+The baseline is the fixed starting point of the maintained fork and the original base of [PR #1](https://github.com/jasonfigueroa/SmartStoreNET/pull/1). The current `4.x` mirror moves as upstream advances. Keep using the full baseline SHA for historical comparisons.
+
+Use the baseline to reproduce the original build and measure what has changed in the fork. Compare it with `main` during modernization, architecture and dependency assessments, security and technical debt reviews, and regression investigations.
+
+```powershell
+$baselineSha = 'b6520754a3793da1bd4157589459b6cac7f2ef8c'
+git show --no-patch --format=%cI $baselineSha
+git diff --stat $baselineSha main
+git log --oneline "$baselineSha..main"
+```
 
 ## Planned milestones
 
@@ -18,7 +38,9 @@
 
 ## Proposal for upstream monitoring
 
-Run a weekly check from `main` and offer a manual dispatch. Use a single concurrency group so two runs cannot update the mirror or create a pull request at the same time. Compare fetched refs and stop with a run summary if `4.x` contains fork-only commits or the incoming changes touch workflow files. When upstream has advanced, update the fork with a regular, non-forced Git push of the verified upstream tip. Check that the resulting fork tip matches upstream.
+Run a weekly check from `main` and offer a manual dispatch. Use a single concurrency group so two runs cannot update the mirror or create a pull request at the same time. Fetch both refs and capture the upstream SHA as the candidate. Stop with a run summary if the fork has commits outside that candidate's ancestry. Apply automation checks to the captured commit range and pause for maintainer review when it touches workflow, build, publishing, or deployment files. Record approval against the candidate SHA.
+
+Before updating the fork, recheck the remote tips and stop for a new review if either moved. Push the approved SHA to `refs/heads/4.x` with a regular, non-forced push. Read the fork ref back and compare it with the approved SHA. If upstream advances during the update, review the new tip separately. [Commit-pinned synchronization procedure](UPSTREAM-SYNC.md)
 
 Check for commits missing from `main` even if the mirror was already current when the run started. A previous run could have updated `4.x` before pull request creation failed. Look for an existing open synchronization pull request before creating one, including an integration branch used to resolve conflicts. Reuse the direct `4.x` pull request when its head advances. Surface conflicts for a maintainer to resolve. The maintainer reviews the diff and CI results and chooses when to merge.
 
